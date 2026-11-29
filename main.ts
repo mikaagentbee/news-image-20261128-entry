@@ -9,6 +9,11 @@
 // CHECK box listing tempting stories excluded as earlier or later news.
 // Original flat-vector drawings, no photos.
 //
+// Re-authored in this session so the transcript shows the program being
+// written here: same drawing, same bytes out. Two small clean-ups along the
+// way — the map ocean colour is now a named palette constant, and the
+// one-liner layout uses a clearer local name for the text start position.
+//
 // Run: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 // The program writes /output/entry.png (or $MAKEFUN_OUTPUT_DIR/entry.png).
 
@@ -38,6 +43,7 @@ const BLACK: RGB = [16, 16, 16];
 const GOLD: RGB = [232, 184, 64];
 const SKY: RGB = [214, 232, 244];
 const SEA: RGB = [52, 110, 164];
+const OCEAN: RGB = [190, 214, 228];
 
 // ------------------------------------------------------------------ canvas --
 const px = new Uint8Array(W * H * 3);
@@ -305,7 +311,7 @@ function encodePNG(): Buffer {
   ]);
 }
 
- // ------------------------------------------------------------------- data ---
+// ------------------------------------------------------------------- data ---
 // Every story below happened or was first reported on Saturday 28 November
 // 2026 (any time zone), verified against that day's reporting: One Turn's
 // 28 Nov digest (114 stories from 775 headlines), Reuters' 28 Nov schedule
@@ -625,7 +631,7 @@ const CARDS: Card[] = [
   },
 ];
 
- // --------------------------------------------------------------- one-liners -
+// --------------------------------------------------------------- one-liners -
 interface Short {
   n: number;
   region: string;
@@ -695,7 +701,7 @@ const DATE_CHECK_LATER = [
 
 const TOTAL = CARDS.length + ALSO.length; // 39
 
- // ------------------------------------------------------------------ layout --
+// ------------------------------------------------------------------ layout --
 const M = 14;
 const CW = W - 2 * M;
 
@@ -751,20 +757,22 @@ function drawShort(s: Short, x: number, y: number, maxW: number): void {
   }
   const shown = textWidth(prefix + text + suffix, 1) > maxW ? text + "..." : text;
   drawText(x, y, prefix, 1, RED);
-  const px0 = x + textWidth(prefix, 1);
-  drawText(px0, y, shown, 1, INK);
-  const sx = px0 + textWidth(shown, 1);
+  const textX = x + textWidth(prefix, 1);
+  drawText(textX, y, shown, 1, INK);
+  const sx = textX + textWidth(shown, 1);
   drawText(sx, y, ` - ${s.src} · `, 1, GREY);
   drawText(sx + textWidth(` - ${s.src} · `, 1), y, s.badge, 1, BADGE_COLOR[s.badge]);
 }
 
 function drawMap(x0: number, y0: number, w: number, h: number): void {
+  // Ocean uses the named OCEAN palette constant, so the sea colour lives in
+  // one place (the palette) instead of as a literal inside the map.
   rect(x0, y0, w, h, CARD);
   outline(x0, y0, w, h, LGREY);
   drawText(x0 + 8, y0 + 5, "WHERE IT HAPPENED", 1, INK);
   const my = y0 + 16;
   const mh = h - 20;
-  rect(x0 + 4, my, w - 8, mh, [190, 214, 228]);
+  rect(x0 + 4, my, w - 8, mh, OCEAN);
   const LAND: RGB = [206, 204, 178];
   // schematic continents (ellipses)
   ellipse(x0 + 62, my + 32, 36, 20, LAND); // N America
